@@ -494,7 +494,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Expanded detection criteria for API reference examples
             const hasRelevantContent = element.textContent.includes('update()') || 
-                                      element.textContent.includes('SG_main') || 
+                                      element.textContent.includes('Rx_main') || 
                                       element.textContent.includes('def ') ||
                                       element.textContent.includes('exo_angle') ||
                                       element.textContent.includes('device_id') ||

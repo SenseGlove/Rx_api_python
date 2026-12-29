@@ -1,5 +1,5 @@
 """
-The main example how to use the SenseGlove R1 glove.
+The main example how to use the SenseGlove Rx glove.
 
 Aside from the force example, this also shows how to set vibrations.
 
@@ -8,7 +8,7 @@ Turn on forces further below to create force feedback on the fingers, gradually 
 
 Questions? Written by:
 - Amber Elferink
-Docs:    https://adjuvo.github.io/SenseGlove-R1-API/
+Docs:    https://senseglove.github.io/Rx_api_python/
 Support: https://www.senseglove.com/support/
 """
 
@@ -26,13 +26,13 @@ import warnings
 from typing import List, Tuple
 
 
-#------------ Necessary for SG_API include ------------------------
-sys.path.append(os.path.abspath('.')) # so it recognizes the SG_API folder
+#------------ Necessary for Rx_API include ------------------------
+sys.path.append(os.path.abspath('.')) # so it recognizes the Rx_API folder
 
-from SG_API import SG_main, SG_types as SG_T 
+from Rx_API import Rx_main, Rx_types as Rx_T 
 
 # ------------ GUI init ------------------
-import SG_API.SG_GUI as GUI
+import Rx_API.Rx_GUI as GUI
 
 # Create combined GUI with 3D view and percentage bent display
 app = GUI.QApplication(sys.argv)
@@ -45,29 +45,35 @@ gui.show()
 
 try: 
     """
-        To develop without physical glove, switch SG_T.Com_type.REAL_GLOVE_USB to SG_T.Com_type.SIMULATED_GLOVE.
+        To develop without physical glove, switch Rx_T.Mode.REAL_GLOVE_USB to Rx_T.Mode.SIMULATED_GLOVE.
         Or use play_recording.py (PLAYBACK_MODE) for actual glove recordings.
         Simulation_Mode only matters for simulated gloves; it is ignored for the real glove.
         wait_for_x_gloves = nr of gloves it waits on before continuing from this line.
     """
     wait_for_x_gloves = 1
-    device_ids = SG_main.init(wait_for_x_gloves, SG_T.Com_type.REAL_GLOVE_USB, SG_main.SG_sim.Simulation_Mode.FINGERS_OPEN_CLOSE) 
+    device_ids = Rx_main.init(
+        wait_for_x_gloves,
+        Rx_T.Config(
+            mode=Rx_T.Mode.REAL_GLOVE_USB,
+            simulation_mode=Rx_T.Simulation_Mode.FINGERS_OPEN_CLOSE,
+        ),
+    ) 
     hand_id = device_ids[0]
     
 
     """
     If using a simulated glove, you can set some different angles for it's start. It's ignored for the real glove.
     """
-    if SG_main.get_COM_type(hand_id) == SG_T.Com_type.SIMULATED_GLOVE:
-        SG_main.SG_sim.set_mode(hand_id, SG_main.SG_sim.Simulation_Mode.FINGERS_OPEN_CLOSE)
+    if Rx_main.get_COM_type(hand_id) == Rx_T.Mode.SIMULATED_GLOVE:
+        Rx_main.Rx_sim.set_mode(hand_id, Rx_T.Simulation_Mode.FINGERS_OPEN_CLOSE)
         angles_deg_single_finger = np.array([0, -15, 45, -90, 120, -100, 90, 90]) # this is a more natural starting pose for a single finger
         angles = [angles_deg_single_finger.copy() for _ in range(5)]  # Create list of arrays, one per finger
-        SG_main.SG_sim.set_angles_deg(SG_main.get_device_info(hand_id), angles)
+        Rx_main.Rx_sim.set_angles_deg(Rx_main.get_device_info(hand_id), angles)
         
 
 
     # initialize the GUI with the exo positions
-    exo_poss, rots = SG_main.get_exo_joints_poss_rots(hand_id)
+    exo_poss, rots = Rx_main.get_exo_joints_poss_rots(hand_id)
     gui.create_hand_exo(exo_poss)
 
     # callback called when new data is available
@@ -77,17 +83,17 @@ try:
             """
             Tracking data:
             """
-            exo_poss, exo_rots = SG_main.get_exo_joints_poss_rots(hand_id)
+            exo_poss, exo_rots = Rx_main.get_exo_joints_poss_rots(hand_id)
             gui.update_hand_exo(exo_poss)
 
 
-            fingertips_poss, fingertips_rots = SG_main.get_fingertips_pos_rot(hand_id)
+            fingertips_poss, fingertips_rots = Rx_main.get_fingertips_pos_rot(hand_id)
             gui.set_fingertip_points(fingertips_poss, fingertips_rots)
             
-            thimble_dims = SG_main.get_fingertip_thimble_dims(hand_id)
+            thimble_dims = Rx_main.get_fingertip_thimble_dims(hand_id)
             gui.set_fingertip_thimbles(thimble_dims)
 
-            flexion_perc_bents, abduction_perc_bents = SG_main.get_percentage_bents(hand_id)
+            flexion_perc_bents, abduction_perc_bents = Rx_main.get_percentage_bents(hand_id)
             gui.update_percentage_bent(flexion_perc_bents, abduction_perc_bents)
 
             """
@@ -96,7 +102,7 @@ try:
             #forces = [int(f) for f in simulate_forces()]            # gradual on/off forces
             forces = [0, 0, 0, 0]                                    # no force. 
 
-            SG_main.set_force_goals(hand_id, forces)
+            Rx_main.set_force_goals(hand_id, forces)
 
             """
             Vibration data:
@@ -117,7 +123,7 @@ try:
             ]
 
 
-            SG_main.set_raw_vibro_data(hand_id, outVibroData) 
+            Rx_main.set_raw_vibro_data(hand_id, outVibroData) 
 
             """
             The latest vibration/force data is sent automatically at the end of this callback, no matter from where it was set.
@@ -125,7 +131,7 @@ try:
 
 
     # subscribe to activate on_new_data callback
-    SG_main.subscr_r1_data_callback(on_new_data)
+    Rx_main.subscr_rx_data_callback(on_new_data)
 
 
     #---------------------- Generate test forces ----------------------
@@ -147,7 +153,7 @@ try:
 
         # Scale the angle to fit between MIN and MAX
         force = MIN_FORCE_GOAL + smoothstep(t_normalized) * (MAX_FORCE_GOAL - MIN_FORCE_GOAL)
-        forces = [force] * SG_main.nr_of_fingers_force(hand_id)
+        forces = [force] * Rx_main.nr_of_fingers_force(hand_id)
         return forces
         
                     
@@ -158,7 +164,7 @@ try:
     app.exec() is a while loop that keeps the program running using Qt, which is needed for the GUI.
 
     #---- IMPORTANT:-----------------IMPORTANT-------------------IMPORTANT------------------IMPORTANT-------------------IMPORTANT---------------------
-    SG_main.keep_program_running() # Call if not using the GUI, to keep the program alive until closing on Ctrl+C. If desiring to use your own while loop, read Getting started docs.
+    Rx_main.keep_program_running() # Call if not using the GUI, to keep the program alive until closing on Ctrl+C. If desiring to use your own while loop, read Getting started docs.
      """  
     
     sys.exit()

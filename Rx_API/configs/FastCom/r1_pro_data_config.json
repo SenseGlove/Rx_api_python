@@ -1,0 +1,25 @@
+{
+  "shm_name": "r1_pro_data",
+  "max_devices": 4,
+  "device_info_dataclass": "Rx_API.Rx_types.Device_Info",
+  "variables": [
+    {
+      "name": "openxr_poss",
+      "data_size": 312,
+      "format": "78f",
+      "shape": [
+        26,
+        3
+      ]
+    },
+    {
+      "name": "openxr_rots",
+      "data_size": 416,
+      "format": "104f",
+      "shape": [
+        26,
+        4
+      ]
+    }
+  ]
+}

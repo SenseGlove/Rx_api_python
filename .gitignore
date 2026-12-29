@@ -2,7 +2,7 @@ __pycache__/
 *.py[co]
 *.dat
 *.egg-info/
-.venv/
+.venv*/
 
 dist/
 build/
@@ -15,16 +15,27 @@ profiles/
 # MkDocs build output
 site/
 
+#internal repos
 Rembrandt_CPP_SDK/
-fastcom_cpp/
+r1_cpp_sdk/
+/fastcom/
+senseglove_python/
 
 # Token files (never commit!)
 tokens/
 *.tok
 
+internal/internal_dev_scripts/vtune_results/
 # VTune profiling results (local only)
 **/vtune_results/
 
 # Local FastCom C++ tree (not a submodule; keep out of this repo)
 fastcom_cpp/
+/fastcom/
+
+#backup files from notepad++
+*.bak
+
+# Local FastCom C++ sources (keep out of this repo for now)
+/fastcom/
 

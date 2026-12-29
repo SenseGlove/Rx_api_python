@@ -13,7 +13,7 @@ Note: currently timestamp_unix_ms is calculated in this script. For R2 timestamp
 
 Questions? Written by:
 - Amber Elferink
-Docs:    https://adjuvo.github.io/SenseGlove-R1-API/
+Docs:    https://senseglove.github.io/Rx_api_python/
 Support: https://www.senseglove.com/support/
 """
 
@@ -23,11 +23,11 @@ import sys
 import time
 from typing import List, Sequence, Union
 
-#------------ Necessary for SG_API include ------------------------
-sys.path.append(os.path.abspath('.'))  # so it recognizes the SG_API folder
+#------------ Necessary for Rx_API include ------------------------
+sys.path.append(os.path.abspath('.'))  # so it recognizes the Rx_API folder
 
-from SG_API import SG_main, SG_types as SG_T
-from SG_API import SG_recorder
+from Rx_API import Rx_main, Rx_types as Rx_T
+from Rx_API import Rx_recorder
 
 
 XYZ = ("x", "y", "z")
@@ -99,31 +99,31 @@ def export_recording_derived(input_file: str, output_file: str) -> str:
     Load a recording, compute derived data per frame, write CSV.
     Returns the absolute path written.
     """
-    # get_device_info also resolves bare names (cwd/recordings, SG_API/recordings, ...)
-    recording_device_info = SG_recorder.get_device_info(input_file)
+    # get_device_info also resolves bare names (cwd/recordings, Rx_API/recordings, ...)
+    recording_device_info = Rx_recorder.get_device_info(input_file)
     if recording_device_info is None:
         raise ValueError(
             f"Recording '{input_file}' has no metadata. "
             "Use a JSON recording from record_glove.py, or a CSV (raw_/filtered_ columns)."
         )
 
-    SG_main.init(0, SG_T.Com_type.SIMULATED_GLOVE)
+    Rx_main.init(0, Rx_T.Config(mode=Rx_T.Mode.SIMULATED_GLOVE))
 
     recording_device_info.device_id = (
-        9999 if recording_device_info.hand == SG_T.Hand.RIGHT else 9998
+        9999 if recording_device_info.hand == Rx_T.Hand.RIGHT else 9998
     )
-    simulator = SG_main.SG_sim.create_glove_sim_device(
+    simulator = Rx_main.Rx_sim.create_glove_sim_device(
         recording_device_info,
-        SG_main.SG_sim.Simulation_Mode.PLAYBACK_MODE,
+        Rx_T.Simulation_Mode.PLAYBACK_MODE,
     )
     hand_id = simulator.device_id
     device_info = simulator.device_info
 
-    SG_main.set_filter(hand_id, SG_T.Filter_type.OFF, 0.0)
+    Rx_main.set_filter(hand_id, Rx_T.Filter_type.OFF, 0.0)
 
     # Load frames only — do not start playback (timer would race with offline set_angles)
-    resolved_input = SG_recorder._resolve_recording_path(input_file)
-    recorder = SG_recorder.create_recorder(device_info)
+    resolved_input = Rx_recorder._resolve_recording_path(input_file)
+    recorder = Rx_recorder.create_recorder(device_info)
     recorder.load_recording(resolved_input)
     if not recorder.recorded_data:
         raise ValueError(f"Recording '{input_file}' has no frames")
@@ -147,10 +147,10 @@ def export_recording_derived(input_file: str, output_file: str) -> str:
 
         for frame in recorder.recorded_data:
             angles_rad = frame.get("filtered_angles_rad", frame["angles_rad"])
-            SG_main.SG_sim.set_angles_rad(device_info, angles_rad)
+            Rx_main.Rx_sim.set_angles_rad(device_info, angles_rad)
 
-            fingertips_poss, fingertips_rots = SG_main.get_fingertips_pos_rot(hand_id)
-            flexion_perc_bents, abduction_perc_bents = SG_main.get_percentage_bents(hand_id)
+            fingertips_poss, fingertips_rots = Rx_main.get_fingertips_pos_rot(hand_id)
+            flexion_perc_bents, abduction_perc_bents = Rx_main.get_percentage_bents(hand_id)
             # Write the angles we set (source of truth); do not re-read under a racing timer
             timestamp_us = relative_s_to_unix_us(
                 float(frame["timestamp"]), recording_origin_s, unix_start_s
@@ -167,13 +167,13 @@ def export_recording_derived(input_file: str, output_file: str) -> str:
                 )
             )
 
-    SG_main.exit()
+    Rx_main.exit()
     return output_path
 
 
 def main():
     recording_filename = "finger_close_open.csv"  # or absolute/relative path
-    output_filename = "SG_API/recordings/finger_close_open_all_data.csv"
+    output_filename = "Rx_API/recordings/finger_close_open_all_data.csv"
 
     print(f"Exporting derived data from '{recording_filename}' -> '{output_filename}' ...")
     output_path = export_recording_derived(recording_filename, output_filename)

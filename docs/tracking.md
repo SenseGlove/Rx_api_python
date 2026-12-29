@@ -1,9 +1,19 @@
 # Tracking
 The API supports a few different representations of glove tracking data: 
 
+- [Robot hand mapper](robot_hand_mapper.md) 6DOF: the robot hand matching fingers open close and pinches.
 - Fingertip positions / rotations
 - Percentage bent of the fingers
 - Raw exoskeleton data
+
+
+[Rx Pro](Rx_pro.md) only:
+
+- Hand skeleton data (OpenXR)
+- [Advanced robot hand mapper](robot_hand_mapper.md): map any DOF robot hands, with pinch matching and better matching of the multiple DOFs per finger.
+
+## Calibration
+No calibration is needed at all. Only the hand skeleton data has a live calibration that continuously runs to estimate bone lengths, but no steps from the user are needed. The rest of the tracking data is fully deterministic, with as only variation how the user wears the glove.
 
 ## Coordinate system
 We use the following coordinate system:
@@ -20,18 +30,17 @@ When the wrist rotation is 0, 0, 0, the following is true:
 - Our left- and right hands share the same 'forward' and 'upward' directions. The difference in positive y-direction between left- and right hands means that finger flexion also shares the same positive / negative direction between the hands.
 
 ## Origin of the glove (0,0,0)
-The 0.4 will have a dot just above the version number printed. For the 0.3 this is the same point but not visual on the prototype. In prototype 0.2, this has been a screw near the thumb base. 
+This is located at the bottom of the abduction joint of the index finger.
 
 ## Fingertip positions, rotations
-[get_fingertips_pos_rot()](api-reference.md#SG_API.SG_main.get_fingertips_pos_rot) gets the position (vec3) and rotation (quaternion) of each fingertip. The red point indicates this tip. 
+[get_fingertips_pos_rot()](api_reference.md#Rx_API.Rx_main.get_fingertips_pos_rot) gets the position (vec3) and rotation (quaternion) of each fingertip. The red point indicates this tip. 
 
 ![Fingertip and rotation](images/fingertip_pos_rot.png) 
 
-
-This can be adjusted by changing FINGERTIP_OFFSET and FINGERTIP_OFFSET_ROT variable for the respective exoskeleton type within `SG_API.exo_dimensions`, which hold the offsets with respect to the final [exoskeleton position/rotation](#exo-positions-rotations). TODO: make this a user function.
+The fingertip position is at the users nail height at the tip of the finger plastic thimble. (Slightly different from in the image.)
 
 ## Fingertip local rotations
-[get_fingertip_angles_local()](api-reference.md#SG_API.SG_main.get_fingertip_angles_local) retrieves the `flex_angles` and `abd_angles`. These are the flexion angle in radians relative to the straight finger. See is β in the image under the [percentage_bent section](tracking.md#percentage-bent).
+[get_fingertip_angles_local()](api_reference.md#Rx_API.Rx_main.get_fingertip_angles_local) retrieves the `flex_angles` and `abd_angles`. These are the flexion angle in radians relative to the straight finger. See is β in the image under the [percentage_bent section](tracking.md#percentage-bent).
 
 - Flexion: 0 for a straight finger. > 0 for a bent finger. 
 - For abduction/splay: > 0 towards the thumb, and < 0 away from the thumb.  
@@ -40,11 +49,12 @@ This can be adjusted by changing FINGERTIP_OFFSET and FINGERTIP_OFFSET_ROT varia
 
 
 
-## TODO: Fingertip distances
+## Fingertip distances
+[get_fingertip_distances()](api_reference.md#Rx_API.Rx_main.get_fingertip_distances) returns the fingertip distances between thumb and `[index, middle, ring, pinky]` in mm.
 
 ## Percentage bent
 
-Percentage bent can be retrieved with the function [get_percentage_bents()](api-reference.md#SG_API.SG_main.get_percentage_bents). This returns `flexion_perc_bents` and `abduction_perc_bents`. Each is an array with as length of the number of fingers.
+Percentage bent can be retrieved with the function [get_percentage_bents()](api_reference.md#Rx_API.Rx_main.get_percentage_bents). This returns `flexion_perc_bents` and `abduction_perc_bents`. Each is an array with as length of the number of fingers.
 
 - **`flexion_perc_bents`**: 
     - All fingers: 0 (open) to 10000 (closed)
@@ -64,25 +74,21 @@ Percentage bent can be retrieved with the function [get_percentage_bents()](api-
 
 ![Percentage bent](images/percentage_bent_calc.png)
 
-The orientations of these arrows are used. We calculate these by adding up the exoskeleton flexion angles for flexion percentage bent, and use the single abduction sensor for abduction percentage bent. This is then normalized between 0 and 10000 normalized based on a pre-set open and closed finger value. 
+The orientations of these arrows are used. We calculate these by adding up the exoskeleton flexion angles for flexion percentage bent. For abduction percentage bent, the single abduction sensor is used. This is then normalized between 0 and 10000. This normalization is done based on a pre-set open and closed finger value. 
 The left hand on the image would give 0, the middle around 7000 and the right one around 4000 in default settings. We use this algorithm because it is independent of different hand sizes.
 
 
 ### Adjusting the min/max bent settings:
-***flex_angles*** and **abd_angles** can be obtained from [get_fingertip_angles_local()](api-reference.md#SG_API.SG_main.get_fingertip_angles_local).
+***flex_angles*** and **abd_angles** can be obtained from [get_fingertip_angles_local()](api_reference.md#Rx_API.Rx_main.get_fingertip_angles_local).
 These are the raw angles the percentage bent calculations are based on, and is β in the image.
 
-The min/max ranges of these angles were determined experimentally. These can be changed by overwriting the default values with `SG_main.set_percentage_bent_vars()`. 
-
-
-## TODO: Gripper open close
-This function will map the movement of the index and thumb to a gripper open (0) and gripper closed (10000) value.
+The min/max ranges of these angles were determined experimentally. These can be changed by overwriting the default values with `Rx_main.set_percentage_bent_vars()`. 
 
 
 ## Raw exoskeleton data
 
 ### Exo positions rotations
-[get_exo_joints_poss_rots()](api-reference.md#SG_API.SG_main.get_exo_joints_poss_rots) returns the positions (vec3) and rotations (quaternion) of each joint in the exoskeleton with respect to the hub origin. These are indexible like `[finger_nr][exo_joint_nr]`.
+[get_exo_joints_poss_rots()](api_reference.md#Rx_API.Rx_main.get_exo_joints_poss_rots) returns the positions (vec3) and rotations (quaternion) of each joint in the exoskeleton with respect to the hub origin. These are indexible like `[finger_nr][exo_joint_nr]`.
 The image shows the position locations, and the orientation when multiplying the quaternion with [1,0,0].
 
 ![exo_angles](images/exo_poss_rots.png) 
@@ -93,7 +99,7 @@ For flexion joints, the position is the center of each joint. For the first join
 
 
 ### Exo angles
-[get_exo_angles_rad()](api-reference.md#SG_API.SG_main.get_exo_angles_rad) and [get_exo_angles_deg()](api-reference.md#SG_API.SG_main.get_exo_angles_deg) give the raw exoskeleton angles. These can be indexed with angles[`finger_nr`][`angle_nr`]. `angle_nr` 0 is the splay angle (around z), the rest are flexion angles.
+[get_exo_angles_rad()](api_reference.md#Rx_API.Rx_main.get_exo_angles_rad) and [get_exo_angles_deg()](api_reference.md#Rx_API.Rx_main.get_exo_angles_deg) give the raw exoskeleton angles. These can be indexed with angles[`finger_nr`][`angle_nr`]. `angle_nr` 0 is the splay angle (around z), the rest are flexion angles.
 
 The flexion angle definitions are:
 
@@ -106,12 +112,28 @@ The following image defines the angles in a common configuration.
 ![exo_angles](images/exo_angles.png) 
 
 
+### Hand Skeleton joints (Rx Pro only)
+Coming soon
+
+Enable with `Rx_main.init(1, Rx_T.Config(rx_pro_hand_skeleton=True))`. It is disabled by default to save some performance.
+
+- [get_hand_skeleton_poss()](api_reference.md#Rx_API.Rx_Pro.Rx_main.get_hand_skeleton_poss) returns 26-joint positions in mm, shape `(26, 3)`, SenseGlove axes.
+- [get_hand_skeleton_rots()](api_reference.md#Rx_API.Rx_Pro.Rx_main.get_hand_skeleton_rots) returns 26-joint rotations as wxyz quaternions, shape `(26, 4)`, SenseGlove wxyz.
+- [Rx_hand_skeleton_poss_to_OpenXR()](api_reference.md#Rx_API.Rx_Pro.Rx_main.Rx_hand_skeleton_poss_to_OpenXR) converts the skeleton positions to OpenXR axes.
+- [Rx_hand_skeleton_rots_to_OpenXR()](api_reference.md#Rx_API.Rx_Pro.Rx_main.Rx_hand_skeleton_rots_to_OpenXR) converts the skeleton rotations to OpenXR xyzw.
+
+![Rx hand skeleton data](images/openxr_hand_skeleton.webp) 
+
+OpenXR skeleton definitions from The Khronos Group Inc. SPDX-License-Identifier: CC-BY-4.0
+
+Note: The rest of our tracking is deterministic and uses no calibration whatsoever. For the skeleton, to estimate the individual hand joints, we have to estimate finger joint lengths. Therefore, we have a live calibration running internally, which continuously updates what the most likely finger lengths are.
+
+
 # Tracking specs
 40 (5 fingers x 8 sensors) rotary hall effect sensors enable robust tracking of all five fingers, providing millimeter level precision at the fingertips and along each phalanx. Data can be retrieved from software in the following formats: fingertip position/rotations, exoskeleton rotations/positions, and percentage bents.
 
 ![alt text](images/tracking_options.png)
      
-For further tracking possibilities and tracking definitions [see the docs](./tracking.md).
 
 | **Tracking error**                        | **Error**    |
 | ----------------------------------------- | ------------ |
@@ -125,13 +147,15 @@ Notes:
 
 -	When using our robot hand mapper algorithm, this compensates for the tracking error resulting in pinch perfect accuracy.
 -	Above values are for aligned exoskeleton linkages in a jig. The exoskeleton can bend sideways which allows for ergonomics of, for example, the ring finger and pinky. This is not measured, and can cause additional deviations in position. 
--	These values are for a 0.4 prototype. Tolerances improved for 0.5 (version since January 2026), which may result in more accurate tracking.
+-	These values are for a 0.4 prototype. Tolerances improved for the R2, which may result in more accurate tracking.
 
 For further tracking possibilities, measurement conditions and tracking definitions [see the docs](./tracking.md).
 
 ## Appendix: Spec measurement conditions 
 The R1 hub, normally strapped around the hand, was screwed to a jig. Four fingers of the exoskeleton were fixed on the jig with the attachments that normally connect them to the glove. This placed all links in the exoskeleton in fixed angles.
+
 ![alt text](images/tracking_measurements.png)
+
  This was done at 4 increasingly steep angles (155 degrees, 129 degrees respectively, 100 degrees, and 62 degrees). The experiment was repeated 2 times. The more collapsed the exoskeleton, the lower the error was, due to at what rotation the encoders are calibrated. The errors listed in the table for semi open hand are flexion joint angles: 155 degrees and 129 degrees respectively, and near closed hand flexion joint angles: 100 degrees and 62 degrees respectively.
  
 A single 0.4 prototype was used for evaluation. The 0.5 prototype (current version) has better tolerances and may have improved tracking.

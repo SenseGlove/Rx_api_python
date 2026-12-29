@@ -6,10 +6,10 @@ The thumb, index, middle and ring finger feature Active Force Feedback (AFFB). T
 
 | **Limits**                                                                                                 | **Weight equivalents** | **Force (N)** | **Context**                                                                                                                                                                                                     |
 | ---------------------------------------------------------------------------------------------------------- | ---------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Min force  (default wire tension)**                                                                      | ~20 gram force         | 0.2 N         | Force goal set in firmware to keep tension                                                                                                                                                                      |
-| **Max force resisting the finger<br>**(higher should not break the glove, but it pulls through the motor.) | ~2.5 kg force          | 25 N          | Pulling on the wire with max motor force enabled, with a PCE-DFG N 200 Force gauge.                                                                                                                             |
+| **Min force  (default wire tension)**                                                                      | ~5 gram force         | 50 mN (R2) or 200 mN (R1)   | Force goal set in firmware to keep tension                                                                                                                                                                      |
+| **Max force resisting the finger<br>**(higher should not break the glove, but it pulls through the motor.) | ~2.5 kg force          | ~20 N          | Pulling on the wire with max motor force enabled, with a PCE-DFG N 200 Force gauge.                                                                                                                             |
 | **Max force actively pulling finger (until stall):**                                                       | ~350 gram force        | 3.5 N         | R1 force module ramping motor (0 to 100 PWM over 30 seconds) pulling on a stationary calibrated 5kg loadcell.                                                                                                   |
-| **Software minimum force goal recommendation:**                                                            | 20 gram force          | 200 mN        | If set lower, it is clamped internally                                                                                                                                                                          |
+| **Software minimum force goal recommendation:**                                                            | 5 gram force  (R2)        | 0    | If set lower than 50 mN (R2) or 200 mN (R1), it is clamped internally                                                                                                                                                                          |
 | **Software maximum force goal recommendation:**                                                            | 2.0 kg force           | 20000 mN      | Scale this to achieve the desired feedback (so its stiff for stiff objects, squishy for squishy objects, while it’s stable). Please see the documentation for tips. Setting it higher will not break the glove. |
 
 
@@ -27,10 +27,10 @@ In the `main_example.py`, this how to set a force:
             Forces: switch on or off by commenting/uncommenting
             """
             forces = [1000, 1000, 1000, 1000]   # means you set all fingers to 1000mN
-            SG_main.set_force_goals(hand_id, forces)
+            Rx_main.set_force_goals(hand_id, forces)
 ```
 
-[set_force_goals()](api-reference.md#SG_API.SG_main.set_force_goals) accepts a list with one force goal per finger (in milliNewtons) and is sent to the glove, which will from then on be the new force goal in a control loop on the glove itself rotating the motor. The force is measured where the wire is retracted by the motor as the tension on the wire. When the force is set to 0, it keeps a minimal tension of ~80 grams (=800 mN) on the wire to prevent it from getting slack, allowing the finger to move as free as possible.
+[set_force_goals()](api_reference.md#Rx_API.Rx_main.set_force_goals) accepts a list with one force goal per finger (in milliNewtons) and is sent to the glove, which will from then on be the new force goal in a control loop on the glove itself rotating the motor. The force is measured where the wire is retracted by the motor as the tension on the wire. When the force is set to 0, it keeps a minimal tension of ~80 grams (=800 mN) on the wire to prevent it from getting slack, allowing the finger to move as free as possible.
 
 The forces will be sent, together with any vibrations, at the end of the new_data_callback. This means the latest forces set at that moment will then be transferred to the glove.
 
@@ -44,7 +44,7 @@ Notes:
 
 
 ## Force sensor
-Each AFFB module (thumb to ringfinger) is equipped with a force sensor, allowing for robot operation and imitation learning leveraging not only precise finger motion data, but also grasp force data. It is measured in the force module, where the wire is retracted in the hub of the hand. For optimal results, combine R1 gloves with robot hands featuring force sensing – either through current measurements or dedicated force sensors.
+Each AFFB module (thumb to ringfinger) is equipped with a force sensor, allowing for robot operation and imitation learning leveraging not only precise finger motion data, but also grasp force data. It is measured in the force module, where the wire is retracted in the hub of the hand. For optimal results, combine Rx gloves with robot hands featuring force sensing – either through current measurements or dedicated force sensors.
 
 | **Limits**                                            | **Weight equivalents** | **Forces (in N, or % of applied load)**                                         |
 | ----------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------- |
@@ -56,6 +56,9 @@ Each AFFB module (thumb to ringfinger) is equipped with a force sensor, allowing
 | **Resolution sensor<br>**(smallest detectible change) | ~ 1 gram               | 0.01 N                                                                          |
 
 ![alt text](./images/force_error2.png)
+
+
+These specs are determined for the R1 glove force module. Specs for the R2 glove force module will follow soon.
 
 This average and max error is mostly due to hysteresis. This means that error is only noticeable as difference between increasing pressure and releasing pressure. When increasing pressure with the same force repeatedly, this is usually repeatable within 4.4%, and frame-by-frame noise is normally <2% of applied load.
 
