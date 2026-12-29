@@ -769,4 +769,10 @@ code.doc-symbol-attribute {
 
 .js-dot {
     color: white !important; /* White for dots */
+}
+
+/* Python docstring notes such as "switch on or off by commenting/uncommenting" */
+.language-python.highlight .sd,
+.language-python.highlight .sd .js-colon {
+    color: var(--syntax-comment) !important;
 } 
