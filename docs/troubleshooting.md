@@ -5,10 +5,10 @@
 For Windows, install the WinUSB driver: [Zadig](https://zadig.akeo.ie/). Linux does not require a driver.
 
    * Open this, with the glove plugged in
-   * Select R1 (Composite Parent, Interface 0 or similar) in the dropdown. Don't change any other settings. Click Install Driver.
+   * Select Rx (Composite Parent, Interface 0 or similar) in the dropdown. Don't change any other settings. Click Install Driver.
 
 ### Linux
-No driver is required. However, to allow non-root access to the R1 over USB, you need to add a custom udev rule.
+No driver is required. However, to allow non-root access to the Rx over USB, you need to add a custom udev rule.
 
 Run this script from the software packages.
 
@@ -20,7 +20,7 @@ OR manually:
 
 ```bash
 echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="2e8a", ATTR{idProduct}=="10f3", MODE="0666"' \
-  | sudo tee /etc/udev/rules.d/99-r1-glove.rules
+  | sudo tee /etc/udev/rules.d/99-rembrandt.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
@@ -31,9 +31,26 @@ If it is not appearing when executing below instructions, check you used the cor
 lsusb
 ```
 Should print for example:
-```Bus 003 Device 019: ID 2e8a:10f3 SenseGlove R1```
+```Bus 003 Device 019: ID 2e8a:10f3 SenseGlove Rx```
 
 ### Windows
 On Windows > Device Manager
-Under Universal Serial Bus Devices, it should show "R1" if a glove is connected.
+Under Universal Serial Bus Devices, it should show "Rx" if a glove is connected.
 
+
+# Failed to initialize libusb device handle
+```
+Failed to initialize libusb device handle: Access denied (insufficient permissions) - { VID: 2e8a, DeviceID: 0, Hand: , Fing: 73, AFFB: 0, Firm: , MaxIn: 68, MaxOut: 95, BN: 3, PN: 2, DA: 23 }
+The libusb device handle has not been initialized! - { VID: 2e8a, DeviceID: 0, Hand: , Fing: 73, AFFB: 0, Firm: , MaxIn: 68, MaxOut: 95, BN: 3, PN: 2, DA: 23 }
+```
+An error like this means that you probably still have a process that uses the Rx device running, so you cannot access it. Kill the other process before starting a new one.
+
+# Rx_Pro features require a license
+```
+ModuleNotFoundError: Rx_Pro features require a license; contact SenseGlove sales, or if you have the license, see the Troubleshooting docs.
+```
+The public API does not include `Rx_API/Rx_Pro`. 
+
+Contact SenseGlove sales for a license. 
+
+If you already have a license, the `Rx_API/Rx_Pro` folder must be present. Make sure you have access to our [Rx Pro Github](https://github.com/SenseGlove/Rx_pro_python), and clone with the --recurse-submodules tag, see the [Getting Started](getting_started.md) of your respective software.

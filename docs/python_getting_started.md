@@ -1,14 +1,11 @@
 
 
 # What is this?
-This [Git](https://github.com/Adjuvo/SenseGlove-R1-API) is the python API to interface with R1, an active force feedback glove with precise position tracking made for telerobotics by SenseGlove. With this API you can retrieve tracking data in many formats, and control the active force feedback pulling on the fingers in the glove. 
+This [Git](https://github.com/SenseGlove/Rx_api_python) is the python API to interface with R1 and R2 gloves, activee force feedback gloves with precise position tracking, made for telerobotics by SenseGlove. With this API you can retrieve tracking data in many formats, and control the active force feedback pulling on the fingers in the glove. 
 
 For other supported software see [Getting started](./getting_started.md)
 
-> ⚠️ **In Development - Please give your feedback!**
->
-> The product you received is a prototype!
-> Both the product and the API are still under development and are subject to change. If you require certain functionality from the API, we would be happy to receive your feedback!
+> If you require certain functionality from the API, we would be happy to receive your feedback!
 
 # Supported OS:
 - Windows
@@ -33,7 +30,7 @@ If you require a different version >3.8, we can support it by recompiling the li
 For Windows, install the WinUSB driver: [Zadig](https://zadig.akeo.ie/). Linux does not require a driver.
 
    * Open this, with the glove plugged in.
-   * Select R1 (Composite Parent) in the dropdown. Don't change any other settings. Click Install Driver.
+   * Select Rx (Composite Parent) in the dropdown. Don't change any other settings. Click Install Driver.
 
 ### Linux
 To allow non-root access to the Rx device over USB, you need to add a custom udev rule. After cloning this repo, run:
@@ -49,18 +46,28 @@ For Installation on Windows Subsystem for Linux (WSL), so you can run Linux with
 See [Troubleshooting](#troubleshooting) for common errors and issues.
 
 
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/Adjuvo/SenseGlove-R1-API
-   cd SenseGlove-R1-API
-   ```
+## Submodules
+### Rx_Fastcom
+This is our Inter process communication (IPC) for minimal latency high FPS communication. It is used for future versions with NVIDIA Isaac support. 
+It is turned off by default, but can be enabled in Rx_main.init() with the config.
 
+### Rx_Pro
+Rx_Pro adds advanced features, such as OpenXR hand skeleton data and a better robot hand mapper for any-DOF robot hands. Cloning Rx_Pro requires a license. Contact sales to obtain it. The non-Pro free API still works if the clone command below reports that Rx_Pro cannot be accessed.
+
+## Rx_API
+The main python API for R1.
+
+1. Clone the repo with all submodules:
+   ```bash
+   git clone --recurse-submodules https://github.com/SenseGlove/Rx_api_python
+   cd Rx_api_python
+   ```
     
 2. `pip install`, see examples below. Make sure it uses the same **python environment** you are going to run it in!
 
 
     ```bash
-    cd SenseGlove-R1-API     # Navigate to the parent directory of `SG_API` (where the setup.py file is).
+    cd Rx_api_python     # Navigate to the parent directory of `Rx_API` (where the setup.py file is).
 
     # Activate your (single) python environment if any!!! Example:
     conda activate yourenvironment # (see below for windows), or source /.venv/activate in linux envs for example
@@ -69,7 +76,7 @@ See [Troubleshooting](#troubleshooting) for common errors and issues.
     ```
 
 ```bash
-    # For windows conda,(doesn't let you run conda activate from anywhere)
+    # For windows conda,(Windows doesn't let you run conda activate from anywhere)
         %USERPROFILE%/anaconda3/envs/yourEnvironment/python.exe -m pip install .
 ```
     
@@ -80,48 +87,57 @@ PLEASE READ THIS SECTION ENTIRELY BEFORE STARTING
 
 This section walks you through the most important features of the script `main_example.py` which is a script using the main features of the API, as you would in your project. You can find this and more in the `examples` folder. 
 
-#### Switch between Simulated and Real glove
-For using an actual glove vs simulated glove (if you don't have one plugged in, want simple motion to debug, or no motion), change REAL_GLOVE_USB to SIMULATED_GLOVE:
+#### Init
 ```python
-device_ids = SG_main.init(1, SG_T.Com_type.SIMULATED_GLOVE, SG_main.SG_sim.Simulation_Mode.FINGERS_OPEN_CLOSE)
+device_ids = Rx_main.init(wait_for_x_gloves=1, settings=Rx_T.Config(mode=Rx_T.Mode.REAL_GLOVE_USB))  # waits for 1 glove
+```
+Optional settings (`mode`, `simulation_mode`, `use_fastcom`, `filter_type`, `smoothing_EWMA`, `rx_pro_hand_skeleton`):
+```python
+device_ids = Rx_main.init(wait_for_x_gloves=1, settings=Rx_T.Config(mode=Rx_T.Mode.REAL_GLOVE_USB, use_fastcom=True))
+```
+
+#### Switch between Simulated and Real glove
+For using an actual glove vs simulated glove (if you don't have one plugged in, want simple motion to debug, or no motion), set `mode` on `Rx_T.Config`:
+```python
+device_ids = Rx_main.init(wait_for_x_gloves=1, settings=Rx_T.Config(mode=Rx_T.Mode.SIMULATED_GLOVE))
 #vs
-device_ids = SG_main.init(1, SG_T.Com_type.REAL_GLOVE_USB, SG_main.SG_sim.Simulation_Mode.FINGERS_OPEN_CLOSE) #for real glove Simulation mode is ignored
+device_ids = Rx_main.init(wait_for_x_gloves=1, settings=Rx_T.Config(mode=Rx_T.Mode.REAL_GLOVE_USB))
 ```
 
 #### On new data callback
-The on_new_data callback fires when the glove has updated the data in the API, such as tracking or force data. `SG_main` contains all functions you need. Some commonly needed functions are given here.
+The on_new_data callback fires when the glove has updated the data in the API, such as tracking or force data. `Rx_main` contains all functions you need. Some commonly needed functions are given here.
 
 ```python
     def on_new_data(from_device_id):
         if from_device_id == hand_id:
-            exo_poss, exo_rots = SG_main.get_exo_joints_poss_rots(hand_id)
+            exo_poss, exo_rots = Rx_main.get_exo_joints_poss_rots(hand_id)
             gui.update_hand_exo(exo_poss)
 
-            fingertips_poss, fingertips_rots = SG_main.get_fingertips_pos_rot(hand_id)
+            fingertips_poss, fingertips_rots = Rx_main.get_fingertips_pos_rot(hand_id)
 
-            flexion_perc_bents, abduction_perc_bents = SG_main.get_percentage_bents(hand_id)
+            flexion_perc_bents, abduction_perc_bents = Rx_main.get_percentage_bents(hand_id)
 
             forces = [5000, 5000, 5000, 5000] #sets all fingers to 500 mN
-            SG_main.set_force_goals(hand_id, forces)
+            Rx_main.set_force_goals(hand_id, forces)
 
-    SG_main.add_rembrandt_data_callback(on_new_data)
+    Rx_main.subscr_rx_data_callback(on_new_data)
 
 
 ```
 
 > ⚠️ **Important Note**
 >
-> Keep what is in the new_data callback as brief as possible (preferably just copying the data). Heavy calculations will drop the 1kHz framerate required for crisp haptic feedback. For more info see [Performance](fps-performance.md).
+> Keep what is in the new_data callback as brief as possible (preferably just copying the data). Heavy calculations will drop the 1kHz framerate required for crisp haptic feedback. For more info see [Performance](performance.md).
 
 
 ### Not using the callback 
-You can call functions such as `SG_main.get_fingertips_pos_rot(hand_id)` or `SG_main.set_force_goals()` in your own while loop instead of the `on_new_data` callback. This will retrieve the latest tracking data available. When setting the forces, they will only be sent when the SG_API callback ends internally, sending the latest data in force goals to the glove. The callback `on_new_data` is purely a method to only update when new glove data is available.
+You can call functions such as `Rx_main.get_fingertips_pos_rot(hand_id)` or `Rx_main.set_force_goals()` in your own while loop instead of the `on_new_data` callback. This will retrieve the latest tracking data available. When setting the forces, they will only be sent when the Rx_API callback ends internally, sending the latest data in force goals to the glove. The callback `on_new_data` is purely a method to only update when new glove data is available.
  
 ### Keep the script running
 The data callback will automatically update with new data at 1khz, but only if the file is still running.
 To do this, call:
 ```python
-    SG_main.keep_program_running()
+    Rx_main.keep_program_running()
     # after this will not execute. It blocks until stopping the program. 
     # Ctrl+C or a command closing python stops it.
 ```
@@ -132,7 +148,7 @@ To do this, call:
 Alternatively, you can replace keep_program_running() with this to run your own while loop with:
 ```python
     try:
-        while SG_main.SG_cb.running:
+        while Rx_main.Rx_cb.running:
             time.sleep(0.01)  # This loop does not do anything but keep the program alive. Some sleep is important to not eat all CPU capacity.
     except: 
         pass # important errors will still log. This try/except just ignores the keyboard interrupt error on Ctrl+C.
@@ -140,14 +156,14 @@ Alternatively, you can replace keep_program_running() with this to run your own 
 
 > ⚠️ **Important Note**
 >
-> You must use sleep in the while loop, or your loop can eat up all CPU space which the callback needs to give data at 1kHz, important for good force feedback! For more info, see: [Performance](fps-performance.md).
+> You must use sleep in the while loop, or your loop can eat up all CPU space which the callback needs to give data at 1kHz, important for good force feedback! For more info, see: [Performance](performance.md).
  
 
  
 
 
 ### Hover to get Docs in code
-`SG_main` will contain most of what you need.
+`Rx_main` will contain most of what you need.
 Don't forget that you can always hover on a function to see how to use it (in Vscode at least), or check the [API Docs](index.md).
 ![Percentage bent: less flexion value](images/hover_on_function_example.png) 
 
@@ -170,13 +186,13 @@ Aside from simulation, you play back captured motions as if the glove were conne
 You can record from any script using the following:
 ```python
     print("Recording glove data for 10 seconds...")
-    SG_recorder.record_glove_data(hand_id, 10.0, "myrecording.json")
+    Rx_recorder.record_glove_data(hand_id, 10.0, "myrecording.json")
 ```
 You can find this file in the `recordings/` folder under your current working directory (created automatically). Recording again will overwrite it.
-You can play that recording back with a simulated glove in **PLAYBACK_MODE** (see `examples/play_recording.py`):
+You can play that recording back with a simulated glove in **PLAYBACK_MODE** (see `examples/recording_and_playback/play_recording.py`):
 ```python
     print("Playing back recording...")
-    SG_recorder.play_recording(simulator.device_info, "myrecording.json")
+    Rx_recorder.play_recording(simulator.device_info, "myrecording.json")
 ```
 This drives the simulated glove with those motions, so you get the same API outputs as a connected glove. There are existing demo recordings bundled with the package; bare filenames are looked up under `./recordings/` first, then the packaged demos. For the built-in open/close motion without a custom file, use `Simulation_Mode.FINGERS_OPEN_CLOSE`.
 
@@ -194,6 +210,20 @@ The types of tracking data are explained in [Tracking](tracking.md). Force feedb
 
 
 # Troubleshooting
+## FastCom error:
+** RuntimeError: Shared memory 'r1_tracking_data' already exists and is being actively used by another writer. Please stop the existing writer before starting a new one. This prevents data corruption and ensures only one writer is active at a time.**
+
+Windows command to kill that. If you start `Rx_main.init` from another file name than listed in Where-Object, replace it.
+```bash
+Get-CimInstance Win32_Process |
+  Where-Object { $_.CommandLine -match 'vtune_profile_(no_)?gui\.py|main_no_gui\.py|main_example\.py|fastcom-r1' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+```
+Linux command (similar: replace filenames if needed)
+```bash
+pkill -f 'vtune_profile_(no_)?gui\.py|main_no_gui\.py|main_example\.py|fastcom-r1' || true
+```
+
 ## Libusb initialization error
 ```
 Error: 2025-03-25 13:49:40.316 (   1.394s) [DataRetrievalLoo]    RembrandtDevice.cpp:1016  INFO| Initializing libusb device handle... - { VID: dead, PID: 1606, BN: 2, PN: 2, DA: 14 }
@@ -203,14 +233,14 @@ This happens on Windows when you did not install the driver! See Required Softwa
 
 ## FileNotFoundError .so or .dll:
 ```
-FileNotFoundError: Could not find module 'C:\Users\<username>\anaconda3\envs\<yourenv>\lib\site-packages\SG_API\CPPlibs\libSG_math.dll' or `libSG_math.so` (or one of its dependencies). Try using the full path with constructor syntax.
+FileNotFoundError: Could not find module 'C:\Users\<username>\anaconda3\envs\<yourenv>\lib\site-packages\Rx_API\CPPlibs\libRx_math.dll' or `libRx_math.so` (or one of its dependencies). Try using the full path with constructor syntax.
 ```
 
 This means that `pip install .` did not work correctly. Please try that again and make sure you use the correct python to call it. When in doubt, pip install using the python.exe similar to `C:/Users/yourUserName/anaconda3/envs/yourEnvironmentName/python.exe -m pip install -e .` (In some cases it may be pip3.) Then double check your interpreter in vscode to use the correct one (Ctrl+Shift+P -> Python interpreter). 
 
 ## FileNotFoundError: finger_joint_range_limits.csv not found
 ```
-FileNotFoundError: Finger joint range limits CSV not found: /usr/local/lib/python3.12/dist-packages/SG_API/finger_joint_range_limits.csv
+FileNotFoundError: Finger joint range limits CSV not found: /usr/local/lib/python3.12/dist-packages/Rx_API/finger_joint_range_limits.csv
 ```
 This was a packaging bug (not an environment/activation problem) in older versions of this repo: the CSV file was missing from the installed package data whenever installing with a plain, non-editable `pip install .`. It's fixed as of this package including `finger_joint_range_limits.csv` in `package-data`. If you still see this, update to the latest version of the repo, then reinstall (`pip install --force-reinstall .`) so the CSV is picked up.
 
@@ -257,7 +287,7 @@ sudo dnf install libxcb-cursor mesa-libGL mesa-libGLU
 sudo pacman -S libxcb-cursor mesa
 ```
 
-If you don't need the GUI, you can use the `no_GUI.py` example instead, or set the environment variable before running:
+If you don't need the GUI, you can use the `main_no_gui.py` example instead, or set the environment variable before running:
 ```bash
 export QT_QPA_PLATFORM=offscreen
 python examples/main_example.py
@@ -266,7 +296,7 @@ python examples/main_example.py
 ## Is my glove connected?
 ### Windows
 Expected behavior in Windows Device Manager > Universal Serial Bus Devices: 
-Once you plug in the device, you should see 2x Rembrandt showing up per glove (2 channels per glove).
+Once you plug in the device, you should see 2x Rx showing up per glove (2 channels per glove).
 
 
 If this is the case, the code should be able to connect. Make sure on Windows (not required for Linux), you also installed the driver with Zadig (see [Required Software/drivers](#required-softwaredrivers)).
@@ -277,7 +307,7 @@ You'll get permission errors in libusb since it can't access the USB by default.
 ```
 usbipd list
 ``` 
-see what number x-x is R1. Example: 6-2
+see what number x-x is the Rx glove. Example: 6-2
 ```
 usbipd bind --busid 6-2
 usbipd attach --wsl --busid 6-2

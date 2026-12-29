@@ -1,0 +1,6 @@
+[submodule "Rx_API/Rx_Pro"]
+	path = Rx_API/Rx_Pro
+	url = https://github.com/SenseGlove/Rx_pro_python.git
+[submodule "SG_FastCom"]
+	path = SG_FastCom
+	url = https://github.com/SenseGlove/SG_fastcom_python.git

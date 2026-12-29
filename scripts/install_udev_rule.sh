@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the udev rule that allows non-root access to the SenseGlove R1 device over USB in Linux.
+# Installs the udev rule that allows non-root access to the SenseGlove Rx device over USB in Linux.
 set -euo pipefail
 
 RULE_FILE="/etc/udev/rules.d/99-rembrandt.rules"

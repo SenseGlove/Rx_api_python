@@ -1,14 +1,22 @@
+# Robot hand mappers
+Robot hand mapper (also called retargeter) converts glove output to robot hand output, so it makes the robot hand move as expected.
+
+We provide several mappers:
+
+- Robot hand pinch mapper: Free version for 6 DOF hands. In essence, it outputs the same `percentage_bent` 0 to 10000 glove flexions/abductions, but better: putting these values in the robot hand, the robot hand also pinches when the glove does. 
+- [Rx_Pro](Rx_pro.md) Robot hand mapper: Mapper that can control any DOF hands. Aside from providing accurate pinches, it also matches multiple DOF's per finger. Due to it's complexity in implementation and tuning, it is recommended to book an integration package. Therefore these docs are not updated to represent it, and only the free 6DOF version is explained in use below.
+
 
 # Robot hand pinch mapper
 In essence, it outputs the same `percentage_bent` 0 to 10000 glove flexions/abductions, but better: putting these values in the robot hand, the robot hand also pinches when the glove does.
 
-The robot hand pinch mapper (`Robot_Pinch_Mapper`) takes the R1 percentage bent (pbent) values and fingertip distances, and outputs adjusted pbent values. It blends the glove's normal values towards a pre-calibrated "robot pinch target" as the user's glove approaches a pinch.
+The robot hand pinch mapper (`Robot_Pinch_Mapper`) takes the Rx percentage bent (pbent) values and fingertip distances, and outputs adjusted pbent values. It blends the glove's normal values towards a pre-calibrated "robot pinch target" as the user's glove approaches a pinch.
 
 
 
 `examples/robot_pinch_mapper_example.py` is an example that maps percentage bents to accurate pinches on the robot hand when the glove pinches.
 
-In this GUI, the green/blue bars are the original R1 percentage bent values ("Normal").
+In this GUI, the green/blue bars are the original Rx percentage bent values ("Normal").
 The orange/purple bars are the output of the pinch mapper ("Robot").
 
  - When not pinching, the mapper outputs the normal percentage bent values of the glove unchanged.
@@ -17,16 +25,16 @@ The orange/purple bars are the output of the pinch mapper ("Robot").
 
 ## Usage
 See `robot_pinch_mapper_example.py`.
-It can be imported seperately from SG_main, so you can import and it on the robot hand side.
+It can be imported seperately from Rx_main, so you can import and it on the robot hand side.
 
 ```python
-from SG_API.SG_robot_pinch_mapper import Robot_Pinch_Mapper
+from Rx_API.Rx_robot_pinch_mapper import Robot_Pinch_Mapper
 
 mapper = Robot_Pinch_Mapper(hand_id)
 
 # per data-frame:
-normal_flex, normal_abd = SG_main.get_percentage_bents(hand_id)
-distances = SG_main.get_fingertip_distances(hand_id)
+normal_flex, normal_abd = Rx_main.get_percentage_bents(hand_id)
+distances = Rx_main.get_fingertip_distances(hand_id)
 
 robot_flex, robot_abd = mapper.compute_rpm_bents(normal_flex, normal_abd, distances)
 ```
@@ -35,7 +43,7 @@ robot_flex, robot_abd = mapper.compute_rpm_bents(normal_flex, normal_abd, distan
 
 ## GUI
 
-`Robot_Pinch_GUI` (in `SG_API/SG_robot_pinch_gui.py`) visualizes the mapper live and has two modes, selectable from the dropdown at the top:
+`Robot_Pinch_GUI` (in `Rx_API/Rx_robot_pinch_gui.py`) visualizes the mapper live and has two modes, selectable from the dropdown at the top:
 
 - **Glove**: 
     - Live Glove values against the Robot Blended values for Abduction and Flexion of the thumb and each finger.

@@ -1,0 +1,79 @@
+{
+  "shm_name": "r1_tracking_data",
+  "max_devices": 4,
+  "device_info_dataclass": "Rx_API.Rx_types.Device_Info",
+  "variables": [
+    {
+      "name": "exo_angles_rad_raw",
+      "data_size": 160,
+      "format": "40f",
+      "shape": [
+        5,
+        8
+      ]
+    },
+    {
+      "name": "exo_angles_rad_filtered",
+      "data_size": 160,
+      "format": "40f",
+      "shape": [
+        5,
+        8
+      ]
+    },
+    {
+      "name": "exo_joints_poss",
+      "data_size": 540,
+      "format": "135f",
+      "shape": [
+        5,
+        9,
+        3
+      ]
+    },
+    {
+      "name": "exo_joint_rots",
+      "data_size": 720,
+      "format": "180f",
+      "shape": [
+        5,
+        9,
+        4
+      ]
+    },
+    {
+      "name": "forces_sensed",
+      "data_size": 20,
+      "format": "5f"
+    },
+    {
+      "name": "fingertips_pos",
+      "data_size": 60,
+      "format": "15f",
+      "shape": [
+        5,
+        3
+      ]
+    },
+    {
+      "name": "fingertips_rot",
+      "data_size": 80,
+      "format": "20f",
+      "shape": [
+        5,
+        4
+      ]
+    },
+    {
+      "name": "perc_bents_abduction",
+      "data_size": 20,
+      "format": "5i"
+    },
+    {
+      "name": "perc_bents_flexion",
+      "data_size": 20,
+      "format": "5i"
+    }
+  ]
+}
+

@@ -30,14 +30,20 @@ extra_javascript:
 
 nav:
   - Home: index.md
-  - Getting started: getting_started.md
-  - Python getting started: python_getting_started.md
-  - Tracking data: tracking.md
-  - Forces: forces.md
-  - Robot hand mapper: robot_hand_mapper.md
-  - Simulated glove: simulated_glove.md
-  - Recordings and Machine learning: recordings_and_playback.md
-  - API Reference: api-reference.md
+  - Getting started:
+    - Getting started: getting_started.md
+    - Python: python_getting_started.md
+    - Tracking data: tracking.md
+    - Forces: forces.md
+    - Robot hand mapper: robot_hand_mapper.md
+    - API Reference: api_reference.md
+    - Performance: performance.md
+    - Troubleshooting: troubleshooting.md
+  - More information:
+    - Rx pro license: Rx_pro.md
+    - Simulated glove: simulated_glove.md
+    - Recordings and Machine learning: recordings_and_playback.md
+    - Releases: releases.md
 
 markdown_extensions:
   - pymdownx.highlight:
@@ -61,6 +67,7 @@ plugins:
   - search
   - autorefs
   - mkdocstrings:
+      custom_templates: docs/templates
       default_handler: python
       handlers:
         python:
