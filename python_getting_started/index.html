@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -818,7 +818,7 @@ It is turned off by default, but can be enabled in Rx_main.init() with the confi
 </span></code></pre></div>
 </li>
 </ol>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="w">    </span><span class="c1"># For windows conda,(Windows doesn't let you run conda activate from anywhere)</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="w">    </span><span class="c1"># For windows conda,(Windows doesn&#39;t let you run conda activate from anywhere)</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">        </span>%USERPROFILE%/anaconda3/envs/yourEnvironment/python.exe<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
 </span></code></pre></div>
 <h2 id="examples-quick-start">Examples / Quick start</h2>
@@ -890,13 +890,13 @@ Don't forget that you can always hover on a function to see how to use it (in Vs
 <h2 id="record_glovepy-and-play_recordingpy">record_glove.py and play_recording.py</h2>
 <p>Aside from simulation, you play back captured motions as if the glove were connected, and also record your own. Currently this only records and plays back the tracking, and not forces.</p>
 <p>You can record from any script using the following:
-<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Recording glove data for 10 seconds..."</span><span class="p">)</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="n">Rx_recorder</span><span class="o">.</span><span class="n">record_glove_data</span><span class="p">(</span><span class="n">hand_id</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="s2">"myrecording.json"</span><span class="p">)</span>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Recording glove data for 10 seconds...&quot;</span><span class="p">)</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="n">Rx_recorder</span><span class="o">.</span><span class="n">record_glove_data</span><span class="p">(</span><span class="n">hand_id</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="s2">&quot;myrecording.json&quot;</span><span class="p">)</span>
 </span></code></pre></div>
 You can find this file in the <code>recordings/</code> folder under your current working directory (created automatically). Recording again will overwrite it.
 You can play that recording back with a simulated glove in <strong>PLAYBACK_MODE</strong> (see <code>examples/recording_and_playback/play_recording.py</code>):
-<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Playing back recording..."</span><span class="p">)</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">Rx_recorder</span><span class="o">.</span><span class="n">play_recording</span><span class="p">(</span><span class="n">simulator</span><span class="o">.</span><span class="n">device_info</span><span class="p">,</span> <span class="s2">"myrecording.json"</span><span class="p">)</span>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Playing back recording...&quot;</span><span class="p">)</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">Rx_recorder</span><span class="o">.</span><span class="n">play_recording</span><span class="p">(</span><span class="n">simulator</span><span class="o">.</span><span class="n">device_info</span><span class="p">,</span> <span class="s2">&quot;myrecording.json&quot;</span><span class="p">)</span>
 </span></code></pre></div>
 This drives the simulated glove with those motions, so you get the same API outputs as a connected glove. There are existing demo recordings bundled with the package; bare filenames are looked up under <code>./recordings/</code> first, then the packaged demos. For the built-in open/close motion without a custom file, use <code>Simulation_Mode.FINGERS_OPEN_CLOSE</code>.</p>
 <h3 id="convenience-tip">Convenience tip:</h3>
@@ -908,11 +908,11 @@ This drives the simulated glove with those motions, so you get the same API outp
 <p>** RuntimeError: Shared memory 'r1_tracking_data' already exists and is being actively used by another writer. Please stop the existing writer before starting a new one. This prevents data corruption and ensures only one writer is active at a time.**</p>
 <p>Windows command to kill that. If you start <code>Rx_main.init</code> from another file name than listed in Where-Object, replace it.
 <div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Get-CimInstance<span class="w"> </span>Win32_Process<span class="w"> </span><span class="p">|</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.CommandLine<span class="w"> </span>-match<span class="w"> </span><span class="s1">'vtune_profile_(no_)?gui\.py|main_no_gui\.py|main_example\.py|fastcom-r1'</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.CommandLine<span class="w"> </span>-match<span class="w"> </span><span class="s1">&#39;vtune_profile_(no_)?gui\.py|main_no_gui\.py|main_example\.py|fastcom-r1&#39;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span>
 </span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>ForEach-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span>Stop-Process<span class="w"> </span>-Id<span class="w"> </span><span class="nv">$_</span>.ProcessId<span class="w"> </span>-Force<span class="w"> </span>-ErrorAction<span class="w"> </span>SilentlyContinue<span class="w"> </span><span class="o">}</span>
 </span></code></pre></div>
 Linux command (similar: replace filenames if needed)
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>pkill<span class="w"> </span>-f<span class="w"> </span><span class="s1">'vtune_profile_(no_)?gui\.py|main_no_gui\.py|main_example\.py|fastcom-r1'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>pkill<span class="w"> </span>-f<span class="w"> </span><span class="s1">&#39;vtune_profile_(no_)?gui\.py|main_no_gui\.py|main_example\.py|fastcom-r1&#39;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
 </span></code></pre></div></p>
 <h2 id="libusb-initialization-error">Libusb initialization error</h2>
 <p><div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Error: 2025-03-25 13:49:40.316 (   1.394s) [DataRetrievalLoo]    RembrandtDevice.cpp:1016  INFO| Initializing libusb device handle... - { VID: dead, PID: 1606, BN: 2, PN: 2, DA: 14 }
@@ -920,7 +920,7 @@ Linux command (similar: replace filenames if needed)
 </span></code></pre></div>
 This happens on Windows when you did not install the driver! See Required Software/Drivers above.</p>
 <h2 id="filenotfounderror-so-or-dll">FileNotFoundError .so or .dll:</h2>
-<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>FileNotFoundError: Could not find module 'C:\Users\&lt;username&gt;\anaconda3\envs\&lt;yourenv&gt;\lib\site-packages\Rx_API\CPPlibs\libRx_math.dll' or `libRx_math.so` (or one of its dependencies). Try using the full path with constructor syntax.
+<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>FileNotFoundError: Could not find module &#39;C:\Users\&lt;username&gt;\anaconda3\envs\&lt;yourenv&gt;\lib\site-packages\Rx_API\CPPlibs\libRx_math.dll&#39; or `libRx_math.so` (or one of its dependencies). Try using the full path with constructor syntax.
 </span></code></pre></div>
 <p>This means that <code>pip install .</code> did not work correctly. Please try that again and make sure you use the correct python to call it. When in doubt, pip install using the python.exe similar to <code>C:/Users/yourUserName/anaconda3/envs/yourEnvironmentName/python.exe -m pip install -e .</code> (In some cases it may be pip3.) Then double check your interpreter in vscode to use the correct one (Ctrl+Shift+P -&gt; Python interpreter). </p>
 <h2 id="filenotfounderror-finger_joint_range_limitscsv-not-found">FileNotFoundError: finger_joint_range_limits.csv not found</h2>
@@ -940,7 +940,7 @@ Open Powershell with admin rights (right click) and run:
 <code>Set-ExecutionPolicy Unrestricted</code></p>
 <h2 id="qt-platform-plugin-errors-linux">Qt platform plugin errors (Linux)</h2>
 <p>If you encounter errors like:
-<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>qt.qpa.plugin: Could not load the Qt platform plugin &quot;xcb&quot; in &quot;&quot; even though it was found.
 </span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
 </span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>This application failed to start because no Qt platform plugin could be initialized.
 </span></code></pre></div></p>
@@ -986,7 +986,7 @@ During this time the glove won't be working anymore on Windows. To reattach to w
   - <code>QEGLPlatformContext: Failed to create context: 3009</code>
   - <code>Qt3D.Renderer.OpenGL.Backend: OpenGL context creation failed</code>
   - <code>Qt3D.Renderer.OpenGL.Backend: makeCurrent failed</code>Check:
-<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>glxinfo | grep -E "OpenGL renderer|OpenGL version" 
+<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>glxinfo | grep -E &quot;OpenGL renderer|OpenGL version&quot; 
 </span></code></pre></div>
 If this prints something like:
 <div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>OpenGL renderer string: D3D12 (NVIDIA GeForce RTX 3050 Laptop GPU)
@@ -1055,10 +1055,10 @@ If this prints something like:
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "content.code.annotate", "content.code.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "content.code.annotate", "content.code.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
       
         <script src="../javascripts/signatures.js"></script>
       
